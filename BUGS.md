@@ -1,0 +1,10 @@
+# Bug Fix Log
+
+| # | Ticket | Side | Cause in the code | Fix | Test that proves it |
+| --- | --- | --- | --- | --- | --- |
+| 1 | T1 – Every quote on the page says Validation failed | Contract (client) | `buildQuoteUrl()` in `static/quote.js` sent query parameter `start` instead of `start_hour` required by `GET /api/quote`. | Renamed `start` to `start_hour` in `buildQuoteUrl()`. | `tests/quote.test.js`: `buildQuoteUrl uses start_hour query parameter` |
+| 2 | T2 – Once the quote appears, the total shows ₹NaN | Contract (client) | `quoteSummary()` in `static/quote.js` read `quote.total_amount`, whereas `GET /api/quote` returns `total`. | Changed `quote.total_amount` to `quote.total` in `quoteSummary()`. | `tests/quote.test.js`: `quoteSummary formats total from quote.total` |
+| 3 | T3 – A 6 PM booking on a weekday was charged the normal price | Server | `is_peak(hour)` in `pricing.py` checked `hour > PEAK_FROM` instead of `hour >= PEAK_FROM`, excluding 18:00. | Changed `>` to `>=` in `is_peak()`. | `tests/test_app.py`: `test_quote_6pm_is_peak` |
+| 4 | T4 – Nobody can book the 9 PM slot (arena closes at 22:00) | Server | `check_slot()` in `pricing.py` rejected `start_hour + hours >= CLOSE_HOUR`, blocking slots ending exactly at 22:00. | Changed `>=` to `>` in `check_slot()`. | `tests/test_app.py`: `test_9pm_slot_ending_at_22_is_allowed` |
+| 5 | T5 – Cricket Net 7 PM Monday shows GST ₹67 instead of ₹68 | Server | `quote()` in `pricing.py` used `int(subtotal * GST_PERCENT / 100)`, truncating `67.5` down to `67`. | Replaced with `(subtotal * GST_PERCENT + 50) // 100` to round `.5` up. | `tests/test_app.py`: `test_gst_rounds_half_up_cricket_net_7pm_monday` |
+| 6 | T6 – After midnight the date box shows yesterday's date | Client | `todayISO()` in `static/quote.js` used `now.toISOString().slice(0, 10)`, which converts to UTC instead of IST. | Used `Intl.DateTimeFormat` with `timeZone: "Asia/Kolkata"` to format YYYY-MM-DD in IST. | `tests/quote.test.js`: `todayISO uses IST date after midnight` |
