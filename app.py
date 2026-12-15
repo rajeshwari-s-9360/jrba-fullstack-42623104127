@@ -29,6 +29,11 @@ app.config["SECRET_KEY"] = SECRET_KEY
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
+if APP_ENV == "production":
+    if not SECRET_KEY or SECRET_KEY == "dev-only-secret":
+        raise RuntimeError("SECRET_KEY must be set in production")
+    app.config["SESSION_COOKIE_SECURE"] = True
+
 
 def get_db():
     conn = sqlite3.connect(DATABASE_PATH)
@@ -131,6 +136,11 @@ def handle_method_not_allowed(_err):
 @app.errorhandler(500)
 def handle_internal_error(_err):
     return jsonify({"error": "Internal server error"}), 500
+
+
+@app.get("/")
+def index():
+    return app.send_static_file("index.html")
 
 
 @app.get("/api/health")
