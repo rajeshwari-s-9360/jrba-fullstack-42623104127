@@ -13,3 +13,10 @@ test("buildQuoteUrl uses start_hour query parameter", () => {
         "/api/quote?court_id=1&date=2026-12-12&start_hour=18&hours=2"
     );
 });
+
+test("quoteSummary formats total from quote.total", () => {
+    assert.strictEqual(
+        q.quoteSummary({ subtotal: 3200, gst: 576, total: 3776, lines: [{}, {}] }),
+        "2 hours: ₹3,200 + GST ₹576 = ₹3,776"
+    );
+});
