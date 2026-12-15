@@ -40,3 +40,12 @@ def test_9pm_slot_ending_at_22_is_allowed(client):
     resp = client.get("/api/quote?court_id=4&date=2026-12-15&start_hour=21&hours=1")
     assert resp.status_code == 200
     assert resp.get_json()["total"] == 590
+
+
+def test_gst_rounds_half_up_cricket_net_7pm_monday(client):
+    resp = client.get("/api/quote?court_id=5&date=2026-12-14&start_hour=19&hours=1")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["subtotal"] == 375
+    assert data["gst"] == 68
+    assert data["total"] == 443
