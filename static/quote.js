@@ -4,7 +4,14 @@
 function todayISO(now) {
     // Today's date in India as YYYY-MM-DD - the default value of the date box
     now = now || new Date();
-    return now.toISOString().slice(0, 10);
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(now);
+    const get = (type) => parts.find((p) => p.type === type).value;
+    return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
 function slotLabel(hour) {
