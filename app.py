@@ -73,6 +73,12 @@ def is_json_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def parse_query_int(value):
+    if not isinstance(value, str) or not re.fullmatch(r"-?\d+", value.strip()):
+        return None
+    return int(value.strip())
+
+
 def get_json_body():
     if not request.is_json:
         return None
@@ -241,6 +247,59 @@ def api_court_slots(court_id):
         return jsonify({"court_id": court_id, "date": play_date, "slots": slots}), 200
     finally:
         conn.close()
+
+
+@app.get("/api/quote")
+def api_quote():
+    court_id = parse_query_int(request.args.get("court_id"))
+    play_date = request.args.get("date")
+    start_hour = parse_query_int(request.args.get("start_hour"))
+    hours = parse_query_int(request.args.get("hours"))
+
+    details = {}
+    if court_id is None or court_id <= 0:
+        details["court_id"] = "Must be a positive integer"
+    if not is_valid_iso_date(play_date):
+        details["date"] = "Must be a valid date in YYYY-MM-DD format"
+    if start_hour is None or start_hour < pricing.OPEN_HOUR or start_hour >= pricing.CLOSE_HOUR:
+        details["start_hour"] = f"Must be an integer between {pricing.OPEN_HOUR} and {pricing.CLOSE_HOUR - 1}"
+    if hours is None or hours < 1 or hours > pricing.MAX_HOURS:
+        details["hours"] = f"Must be an integer between 1 and {pricing.MAX_HOURS}"
+
+    if details:
+        return jsonify({"error": "Validation failed", "details": details}), 400
+
+    slot_error = pricing.check_slot(start_hour, hours)
+    if slot_error:
+        return jsonify({"error": "Validation failed", "details": {"slot": slot_error}}), 400
+
+    conn = get_db()
+    try:
+        court = conn.execute(
+            "SELECT id, price_per_hour FROM courts WHERE id = ? AND is_active = 1",
+            (court_id,),
+        ).fetchone()
+        if court is None:
+            return jsonify({"error": "Court not found"}), 404
+    finally:
+        conn.close()
+
+    q = pricing.quote(court["price_per_hour"], play_date, start_hour, hours)
+    return (
+        jsonify(
+            {
+                "court_id": court_id,
+                "date": play_date,
+                "start_hour": start_hour,
+                "hours": hours,
+                "lines": q["lines"],
+                "subtotal": q["subtotal"],
+                "gst": q["gst"],
+                "total": q["total"],
+            }
+        ),
+        200,
+    )
 
 
 @app.post("/api/auth/register")

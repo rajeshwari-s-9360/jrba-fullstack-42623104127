@@ -89,6 +89,20 @@ async function loadCourts() {
     }
 }
 
+async function loadQuote() {
+    if (selectedHour === null) {
+        quoteEl.textContent = "";
+        return;
+    }
+    const url = buildQuoteUrl(courtSelect.value, dateInput.value, selectedHour, hoursSelect.value);
+    try {
+        const data = await apiFetch(url);
+        quoteEl.textContent = quoteSummary(data);
+    } catch (err) {
+        quoteEl.textContent = err.message;
+    }
+}
+
 async function loadSlots() {
     const courtId = courtSelect.value;
     const playDate = dateInput.value;
@@ -118,6 +132,7 @@ async function loadSlots() {
                     other.classList.remove("selected");
                 }
                 btn.classList.add("selected");
+                loadQuote();
             });
             slotsEl.appendChild(btn);
         }
@@ -269,6 +284,7 @@ bookBtn.addEventListener("click", async () => {
 
 courtSelect.addEventListener("change", loadSlots);
 dateInput.addEventListener("change", loadSlots);
+hoursSelect.addEventListener("change", loadQuote);
 
 async function initPage() {
     dateInput.value = todayISO();
