@@ -1,6 +1,6 @@
 # Aadukalam Sports Arena – Slot Booking App
 
-Live App: *(will be updated after Render deployment)*
+Live App: https://jrba-fullstack-42623104127.onrender.com/
 
 A full-stack sports venue booking web application built with Flask, SQLite (`sqlite3`), and plain HTML/CSS/JavaScript.
 
@@ -36,6 +36,7 @@ Open `http://127.0.0.1:5000` in your browser.
 | `GET /api/courts` | Public | Lists active courts (optional `?sport=`) |
 | `GET /api/courts/<id>` | Public | Gets details of one active court |
 | `GET /api/courts/<id>/slots?date=YYYY-MM-DD` | Public | Lists hourly availability (6 AM to 9 PM) for a date |
+| `GET /api/quote?court_id=...&date=...&start_hour=...&hours=...` | Public | Calculates an itemized price quote with GST |
 | `POST /api/auth/register` | Public | Registers a new customer and sets session cookie |
 | `POST /api/auth/login` | Public | Logs in a user and sets session cookie |
 | `POST /api/auth/logout` | Public | Clears the session cookie |
