@@ -611,6 +611,6 @@ if __name__ == "__main__":
 
 
 def demo_unsafe_lookup(cursor, email):
-    query = f"SELECT * FROM users WHERE email = '{email}'"
-    cursor.execute(query)
+    query = "SELECT * FROM users WHERE email = %s"
+    cursor.execute(query, (email,))
     return cursor.fetchone()
