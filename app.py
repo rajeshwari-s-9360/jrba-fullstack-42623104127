@@ -608,3 +608,9 @@ if not os.path.exists(DATABASE_PATH):
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
+
+
+def demo_unsafe_lookup(cursor, email):
+    query = f"SELECT * FROM users WHERE email = '{email}'"
+    cursor.execute(query)
+    return cursor.fetchone()
